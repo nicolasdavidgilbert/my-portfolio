@@ -114,6 +114,14 @@ const firstAccentText = readableAccent(firstAccent);
     filter: blur(20px);
   }
 
+  /* Phones and tablets: the gradients are soft enough without the blur, which repaints this large
+     layer on every frame of each accent-colour change. */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .carousel-ambient {
+      filter: none;
+    }
+  }
+
   /* The whole carousel (card + controls) has to fit in one screen below the sticky header,
      so the card height is derived from the viewport rather than from its content. */
   .carousel {

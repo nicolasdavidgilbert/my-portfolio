@@ -14,6 +14,8 @@ if (root && track) {
   const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]');
   const counter = root.querySelector<HTMLElement>('[data-counter]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Phones and tablets skip the 3D coverflow: side cards are only dimmed, so a swipe restyles nothing heavy.
+  const lite = window.matchMedia('(pointer: coarse), (max-width: 40rem)').matches;
   let active = -1;
   let ticking = false;
   let motionFrame = 0;
@@ -122,6 +124,10 @@ if (root && track) {
       if (!card || reduceMotion) return;
       const clamped = Math.max(-1.3, Math.min(1.3, offset));
       const amount = Math.min(Math.abs(clamped), 1);
+      if (lite) {
+        card.style.setProperty('--dim', (amount * 0.5).toFixed(2));
+        return;
+      }
       card.style.setProperty('--turn', `${(-clamped * 38).toFixed(2)}deg`);
       card.style.setProperty('--z', `${(-amount * 260).toFixed(1)}px`);
       card.style.setProperty('--scale', (1 - amount * 0.1).toFixed(3));

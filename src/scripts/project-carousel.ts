@@ -348,8 +348,22 @@ if (root && track) {
   };
   window.addEventListener('hashchange', disarm);
 
+  // Links to the projects section (nav, hero) skip its heading and land on the carousel itself,
+  // centred where the magnet would settle, so the cards take the screen.
+  const section = root.closest('section');
+  const goToCarousel = (smooth: boolean) => {
+    magnetArmed = false;
+    window.scrollBy({ top: magnetGap(), behavior: smooth ? 'smooth' : 'auto' });
+  };
+
   document.addEventListener('click', (event) => {
-    if ((event.target as Element | null)?.closest?.('a[href^="#"]')) disarm();
+    const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+    if (!link) return;
+    disarm();
+    if (!section?.id || link.hash !== `#${section.id}`) return;
+    event.preventDefault();
+    goToCarousel(!reduceMotion);
+    history.pushState(null, '', link.hash);
   });
 
   // Older Safari lacks scrollend: fall back to a short idle after the last scroll event.
@@ -416,5 +430,7 @@ if (root && track) {
       root.scrollIntoView({ block: 'center' });
       goTo(initial, false);
     });
+  } else if (section?.id && window.location.hash === `#${section.id}`) {
+    requestAnimationFrame(() => goToCarousel(false));
   }
 }

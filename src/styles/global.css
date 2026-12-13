@@ -352,6 +352,37 @@
     }
   }
 
+  /* Phones and tablets: keep the page light. Endless decorative loops stop, reveals become a short
+     fade (no 3D, zoom or blur) and the rotating border holds still. */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .glow-border::after {
+      animation: none;
+      --angle: 200deg;
+    }
+
+    .grid-floor::before,
+    .text-gradient--animated {
+      animation: none;
+    }
+
+    .js [data-reveal],
+    .js [data-reveal='tilt'],
+    .js [data-reveal='left'] {
+      transform: translate3d(0, 16px, 0);
+      transition-duration: 0.5s;
+    }
+
+    /* The carousel only fades in, so its position is final while the page scrolls to it. */
+    .js [data-reveal='zoom'] {
+      transform: none;
+      transition-duration: 0.5s;
+    }
+
+    .js [data-reveal].is-in {
+      transform: none;
+    }
+  }
+
   /* Icons that ship as black glyphs. */
   .icon-invert {
     filter: invert(1) brightness(0.9);

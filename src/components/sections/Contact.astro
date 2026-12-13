@@ -256,6 +256,12 @@ const areas = [0, 1, 2] as const;
       animation: cursor-blink 1.1s steps(1) infinite;
     }
   }
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .contact-terminal {
+      backdrop-filter: none;
+    }
+  }
 </style>
 
 <script>

@@ -5,6 +5,8 @@
  */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
+// Phones and tablets get a lighter motion layer (see the matching media query in global.css).
+const lite = window.matchMedia('(pointer: coarse), (max-width: 40rem)').matches;
 
 function initReveal(): void {
   const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
@@ -64,7 +66,7 @@ function initSpotlight(): void {
 
 function initScrollProgress(): void {
   const bar = document.querySelector<HTMLElement>('[data-scroll-progress]');
-  const parallax = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
+  const parallax = lite ? [] : [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
   if (!bar && parallax.length === 0) return;
 
   let ticking = false;
@@ -73,7 +75,7 @@ function initScrollProgress(): void {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
 
-    if (reduceMotion) return;
+    if (reduceMotion || lite) return;
     const viewportCenter = window.innerHeight / 2;
     for (const el of parallax) {
       const rect = el.getBoundingClientRect();

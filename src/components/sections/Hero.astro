@@ -89,6 +89,21 @@ const linkedin = getSocialLink('linkedin');
     }
   }
 
+  /* Phones and tablets: a blur filter on every animated line is costly, so they only fade and rise. */
+  @media (prefers-reduced-motion: no-preference) and ((pointer: coarse) or (max-width: 40rem)) {
+    .hero-in {
+      animation-name: hero-in-lite;
+      animation-duration: 0.6s;
+    }
+  }
+
+  @keyframes hero-in-lite {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+  }
+
   @keyframes hero-in {
     from {
       opacity: 0;

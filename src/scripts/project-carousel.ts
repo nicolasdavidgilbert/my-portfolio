@@ -424,13 +424,21 @@ if (root && track) {
   render();
   syncPaused();
 
+  // The browser jumps to the hash target on its own once the page has loaded, so wait for that
+  // before placing the carousel, or its jump would win.
+  const afterLoad = (run: () => void) => {
+    const later = () => requestAnimationFrame(() => requestAnimationFrame(run));
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+  };
+
   const initial = indexForHash(window.location.hash);
   if (initial >= 0) {
-    requestAnimationFrame(() => {
+    afterLoad(() => {
       root.scrollIntoView({ block: 'center' });
       goTo(initial, false);
     });
   } else if (section?.id && window.location.hash === `#${section.id}`) {
-    requestAnimationFrame(() => goToCarousel(false));
+    afterLoad(() => goToCarousel(false));
   }
 }

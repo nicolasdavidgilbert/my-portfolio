@@ -309,16 +309,42 @@ if (root && track) {
   track.addEventListener('pointercancel', endDrag);
 
   /* ---------- requests to open a card (see project-links.ts) ---------- */
-  const section = root.closest('section');
   const indexForHash = (hash: string) => slides.findIndex((slide) => `#${slide.id}` === hash);
 
   listen(document, 'project:open', ({ id }) => {
     const index = indexForHash(`#${id}`);
     if (index < 0) return;
-    // Bring the projects section into view and centre that card instead of jumping into the track.
-    section?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    // Centre the carousel on screen (where the page magnet would settle) and that card, instead of jumping into the track.
+    root.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     goTo(index);
     history.replaceState(null, '', `#${id}`);
+  });
+
+  /* ---------- fit each visual inside its fixed-height card ---------- */
+  // The card height comes from the viewport (--card-h), so a tall screenshot or diagram is scaled
+  // down (--fit on .slide-stage) instead of stretching the card past the screen.
+  const fitVisual = (visual: HTMLElement) => {
+    const stage = visual.querySelector<HTMLElement>('.slide-stage');
+    if (!stage) return;
+    const style = getComputedStyle(visual);
+    const room = visual.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const natural = stage.offsetHeight;
+    const fit = room > 0 && natural > room ? room / natural : 1;
+    stage.style.setProperty('--fit', fit.toFixed(3));
+  };
+
+  const fitObserver = new ResizeObserver((entries) =>
+    entries.forEach((entry) => {
+      const visual = (entry.target as HTMLElement).closest<HTMLElement>('.slide-visual');
+      if (visual) fitVisual(visual);
+    }),
+  );
+  slides.forEach((slide) => {
+    const visual = slide.querySelector<HTMLElement>('.slide-visual');
+    const stage = visual?.querySelector<HTMLElement>('.slide-stage');
+    if (!visual || !stage) return;
+    fitObserver.observe(visual);
+    fitObserver.observe(stage);
   });
 
   render();
@@ -327,7 +353,7 @@ if (root && track) {
   const initial = indexForHash(window.location.hash);
   if (initial >= 0) {
     requestAnimationFrame(() => {
-      section?.scrollIntoView({ block: 'start' });
+      root.scrollIntoView({ block: 'center' });
       goTo(initial, false);
     });
   }

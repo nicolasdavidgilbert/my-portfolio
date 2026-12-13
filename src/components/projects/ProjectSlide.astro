@@ -52,13 +52,13 @@ const nameKey = projectKey(project.id, 'name');
     <div class="slide-body">
       <div class="stagger">
         <ProjectMetadata index={index} category={projectKey(project.id, 'category')} date={project.date} />
-        <h3 id={headingId} class="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-4xl">
+        <h3 id={headingId} class="mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
           <T k={nameKey} />
         </h3>
-        <T as="p" k={projectKey(project.id, 'tagline')} class="mt-2 text-lg text-fg-muted" />
-        <T as="p" k={projectKey(project.id, 'problem')} class="mt-4 leading-relaxed text-fg-muted" />
+        <T as="p" k={projectKey(project.id, 'tagline')} class="mt-1.5 text-base text-fg-muted sm:text-lg" />
+        <T as="p" k={projectKey(project.id, 'problem')} class="mt-3 text-[0.9375rem] leading-relaxed text-fg-muted" />
 
-        <ul class="mt-5 space-y-2 text-[0.9375rem] leading-relaxed text-fg">
+        <ul class="mt-4 space-y-1.5 text-sm leading-relaxed text-fg">
           {highlightKeys(project.id).map((highlight) => (
             <li class="grid grid-cols-[1rem_1fr] gap-2">
               <span class="font-mono text-accent" aria-hidden="true">
@@ -70,7 +70,7 @@ const nameKey = projectKey(project.id, 'name');
         </ul>
 
         <ul
-          class="mt-6 flex flex-wrap gap-2"
+          class="mt-5 flex flex-wrap gap-2"
           {...i18nAttrs({ 'aria-label': 'projectUi.stackOf' }, { name: { k: nameKey } })}
         >
           {project.stack.map((tech) => (
@@ -80,7 +80,7 @@ const nameKey = projectKey(project.id, 'name');
           ))}
         </ul>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3">
+        <div class="mt-5 flex flex-wrap items-center gap-3">
           {project.demo && (
             <ButtonLink href={project.demo} variant="primary" external>
               <T k="projectUi.demo" />
@@ -103,7 +103,15 @@ const nameKey = projectKey(project.id, 'name');
     --color-accent: var(--accent-text);
     flex: 0 0 var(--slide-w);
     scroll-snap-align: center;
-    transform-style: preserve-3d;
+    /* No preserve-3d here: the card carries its own perspective, and a shared 3D context would put
+       the slide's plane in front of any card pushed back by --z, swallowing clicks on its links. */
+  }
+
+  /* Side cards are rotated towards the viewer and come later in the DOM, so their near edge
+     would paint (and catch clicks) over the active card's buttons: keep the active one on top. */
+  :global(.slide.is-active) {
+    position: relative;
+    z-index: 2;
   }
 
   :global(.slide:not(.is-active)) {
@@ -160,9 +168,11 @@ const nameKey = projectKey(project.id, 'name');
   .slide-visual {
     position: relative;
     display: grid;
+    /* A fixed row keeps an oversized stage centred (overflowing both ways) so --fit scales it into view. */
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
-    min-height: 15rem;
-    padding: clamp(2.75rem, 5vw, 3.5rem) clamp(1rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    min-height: 13rem;
+    padding: clamp(2.5rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem);
     overflow: hidden;
     background:
       radial-gradient(90% 70% at 30% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
@@ -178,7 +188,7 @@ const nameKey = projectKey(project.id, 'name');
     left: clamp(1rem, 3vw, 1.75rem);
     bottom: -0.15em;
     font-family: var(--font-mono);
-    font-size: clamp(6rem, 14vw, 11rem);
+    font-size: clamp(5rem, 12vw, 9rem);
     font-weight: 700;
     line-height: 1;
     color: transparent;
@@ -206,27 +216,141 @@ const nameKey = projectKey(project.id, 'name');
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 40rem;
+    max-width: 36rem;
     filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.55));
   }
 
   .slide-body {
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 2.5vw, 2rem);
   }
 
+  /* Phones and tablets: a short visual strip and a trimmed text so the card and the carousel
+     controls fit on one screen. The visual is scaled down to the strip by project-carousel.ts. */
+  @media (max-width: 63.99rem) {
+    .slide-visual {
+      height: clamp(8rem, 23svh, 14rem);
+      min-height: 0;
+      padding: 0.75rem 1rem;
+    }
+
+    .slide-stage {
+      scale: var(--fit, 1);
+    }
+
+    .slide-number {
+      font-size: 4.5rem;
+    }
+
+    .slide-kind {
+      top: 0.625rem;
+      right: 0.625rem;
+      z-index: 2;
+    }
+
+    .stagger > :global(p:nth-of-type(3)),
+    .stagger > ul:first-of-type {
+      display: none;
+    }
+
+    .stagger > ul:nth-of-type(2),
+    .stagger > div:last-child {
+      margin-top: 1rem;
+    }
+  }
+
+  /* Desktop: side by side at a fixed, viewport-derived height (--card-h, set by the carousel).
+     The visual is scaled to fit by project-carousel.ts (--fit), and the text tightens on short screens. */
   @media (min-width: 64rem) {
     .slide-card {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      height: var(--card-h);
     }
 
     .slide-visual {
-      min-height: 100%;
+      min-height: 0;
+      padding: 2.75rem 1.5rem 1.5rem;
       border-bottom: 0;
       border-right: 1px solid var(--color-border);
     }
 
+    .slide-stage {
+      scale: var(--fit, 1);
+    }
+
     .slide-body {
-      align-self: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  /* Narrow desktops: give the text column more room; the visual scales down to compensate. */
+  @media (min-width: 64rem) and (max-width: 80rem) {
+    .slide-card {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+  }
+
+  @media (min-width: 64rem) and (max-height: 52rem) {
+    .slide-body {
+      padding: 1.25rem clamp(1.25rem, 2vw, 1.75rem);
+    }
+
+    .slide-body h3 {
+      font-size: 1.5rem;
+    }
+
+    .slide-body :global(p),
+    .slide-body li {
+      line-height: 1.45;
+    }
+  }
+
+  @media (min-width: 64rem) and (max-height: 45rem) {
+    .slide-body {
+      padding-block: 1rem;
+    }
+
+    .slide-body h3 {
+      margin-top: 0.25rem;
+      font-size: 1.375rem;
+    }
+
+    .stagger > :global(p:nth-of-type(2)) {
+      font-size: 0.9375rem;
+    }
+
+    .stagger > :global(p:nth-of-type(3)) {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .stagger > ul:first-of-type {
+      margin-top: 0.625rem;
+      font-size: 0.8125rem;
+    }
+
+    .stagger > ul:first-of-type > li + li {
+      margin-top: 0.25rem;
+    }
+
+    .stagger > ul:nth-of-type(2),
+    .stagger > div:last-child {
+      margin-top: 0.75rem;
+    }
+
+    .stagger > ul:nth-of-type(2) {
+      gap: 0.375rem;
+    }
+  }
+
+  /* Very short screens: the tagline already summarises the project, so drop the longer paragraph. */
+  @media (min-width: 64rem) and (max-height: 38rem) {
+    .stagger > :global(p:nth-of-type(3)) {
+      display: none;
     }
   }
 

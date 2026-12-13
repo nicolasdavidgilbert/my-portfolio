@@ -39,45 +39,37 @@ const firstAccentText = readableAccent(firstAccent);
     ))}
   </div>
 
-  <div class="relative mx-auto mt-4 grid w-full max-w-page grid-cols-[minmax(0,1fr)] gap-5 px-gutter sm:px-6 lg:px-8">
-    <div class="flex items-end justify-between gap-4">
-      <p class="flex items-baseline gap-2 font-mono text-fg-subtle" aria-hidden="true">
-        <span class="counter text-4xl font-bold text-fg sm:text-5xl" data-counter>
-          01
-        </span>
-        <span class="text-sm">/ {pad(projects.length)}</span>
-      </p>
+  <div class="controls relative mx-auto w-full max-w-page px-gutter sm:px-6 lg:px-8">
+    <p class="controls-counter flex items-baseline gap-2 font-mono text-fg-subtle" aria-hidden="true">
+      <span class="counter text-2xl font-bold text-fg sm:text-3xl" data-counter>
+        01
+      </span>
+      <span class="text-sm">/ {pad(projects.length)}</span>
+    </p>
 
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="carousel-btn"
-          data-toggle
-          {...i18nAttrs({ 'aria-label': 'carousel.pause' })}
-          hidden
-        >
-          <span class="icon-pause" aria-hidden="true">
-            ❚❚
-          </span>
-          <span class="icon-play" aria-hidden="true">
-            ▶
-          </span>
-        </button>
-        <button type="button" class="carousel-btn" data-prev {...i18nAttrs({ 'aria-label': 'carousel.previous' })}>
-          <span aria-hidden="true">←</span>
-        </button>
-        <button
-          type="button"
-          class="carousel-btn carousel-btn--primary"
-          data-next
-          {...i18nAttrs({ 'aria-label': 'carousel.next' })}
-        >
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
+    <div class="controls-buttons flex items-center gap-2">
+      <button type="button" class="carousel-btn" data-toggle {...i18nAttrs({ 'aria-label': 'carousel.pause' })} hidden>
+        <span class="icon-pause" aria-hidden="true">
+          ❚❚
+        </span>
+        <span class="icon-play" aria-hidden="true">
+          ▶
+        </span>
+      </button>
+      <button type="button" class="carousel-btn" data-prev {...i18nAttrs({ 'aria-label': 'carousel.previous' })}>
+        <span aria-hidden="true">←</span>
+      </button>
+      <button
+        type="button"
+        class="carousel-btn carousel-btn--primary"
+        data-next
+        {...i18nAttrs({ 'aria-label': 'carousel.next' })}
+      >
+        <span aria-hidden="true">→</span>
+      </button>
     </div>
 
-    <nav {...i18nAttrs({ 'aria-label': 'carousel.tabsLabel' })}>
+    <nav class="controls-tabs" {...i18nAttrs({ 'aria-label': 'carousel.tabsLabel' })}>
       <ul class="tabs">
         {projects.map((project, index) => (
           <li>
@@ -122,13 +114,27 @@ const firstAccentText = readableAccent(firstAccent);
     filter: blur(20px);
   }
 
+  /* The whole carousel (card + controls) has to fit in one screen below the sticky header,
+     so the card height is derived from the viewport rather than from its content. */
+  .carousel {
+    --header-h: 4rem;
+    --controls-h: 4.75rem;
+    --track-pad-top: 0.75rem;
+    --track-pad-bottom: 1rem;
+    --card-h: clamp(
+      19rem,
+      calc(100svh - var(--header-h) - var(--controls-h) - var(--track-pad-top) - var(--track-pad-bottom) - 0.5rem),
+      38rem
+    );
+  }
+
   .track {
     --slide-w: min(86vw, 68rem);
     position: relative;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     gap: clamp(1rem, 3vw, 2.5rem);
-    padding-block: 2.5rem 3.5rem;
+    padding-block: var(--track-pad-top) var(--track-pad-bottom);
     padding-inline: calc(50% - var(--slide-w) / 2);
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -158,6 +164,39 @@ const firstAccentText = readableAccent(firstAccent);
     scroll-snap-type: none;
   }
 
+  /* Counter and arrows on one line, tabs below on small screens; a single row from 64rem up. */
+  .controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'counter buttons'
+      'tabs tabs';
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .controls-counter {
+    grid-area: counter;
+  }
+
+  .controls-buttons {
+    grid-area: buttons;
+    justify-self: end;
+  }
+
+  .controls-tabs {
+    grid-area: tabs;
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .controls {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'counter tabs buttons';
+      gap: 1.25rem;
+    }
+  }
+
   .counter {
     color: var(--carousel-accent-text);
     transition: color 0.6s;
@@ -166,8 +205,8 @@ const firstAccentText = readableAccent(firstAccent);
   .carousel-btn {
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 999px;
     border: 1px solid var(--color-border-strong);
     background: color-mix(in srgb, var(--color-surface) 80%, transparent);
@@ -222,6 +261,12 @@ const firstAccentText = readableAccent(firstAccent);
     display: none;
   }
 
+  @media (min-width: 64rem) {
+    .tabs {
+      grid-auto-columns: minmax(8.5rem, 1fr);
+    }
+  }
+
   .tabs > li {
     scroll-snap-align: start;
   }
@@ -230,8 +275,8 @@ const firstAccentText = readableAccent(firstAccent);
     position: relative;
     display: grid;
     gap: 0.2rem;
-    min-height: 4rem;
-    padding: 0.7rem 0.85rem 0.9rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0.8rem 0.75rem;
     overflow: hidden;
     border-radius: 0.6rem;
     border: 1px solid var(--color-border);
@@ -254,6 +299,7 @@ const firstAccentText = readableAccent(firstAccent);
 
   .tab-meta {
     display: flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.45rem;
     font-family: var(--font-mono);

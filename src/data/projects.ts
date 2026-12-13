@@ -9,7 +9,7 @@ export const projects: readonly Project[] = [
     stack: ['Next.js', 'TypeScript', 'InsForge', 'Tailwind CSS'],
     date: '2026-06',
     repo: 'https://github.com/nicolasdavidgilbert/cestapp',
-    demo: 'https://cestapp.insforge.site',
+    demo: 'https://cestapp.nicogilbert.es',
     visual: {
       type: 'screenshot',
       src: '/projects/cestapp.webp',

@@ -308,6 +308,66 @@ if (root && track) {
   track.addEventListener('pointerup', endDrag);
   track.addEventListener('pointercancel', endDrag);
 
+  /* ---------- page magnet ---------- */
+  // When a page scroll ends close to the carousel, glide so it sits centred below the sticky header.
+  // It pulls once per approach: after settling it stays off until the page has moved well away, so
+  // scrolling on past the carousel is never held back (CSS scroll-snap would re-grab on every notch).
+  const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  // Distance to scroll so the carousel sits centred below the header (top-aligned if it is taller).
+  const magnetGap = () => {
+    const rect = root.getBoundingClientRect();
+    const top = headerOffset();
+    return rect.top - (top + Math.max(0, (window.innerHeight - top - rect.height) / 2));
+  };
+  let magnetArmed = true;
+  let magnetBusy = false;
+
+  const onPageScrollEnd = () => {
+    const gap = magnetGap();
+    const range = window.innerHeight * 0.28;
+    if (magnetBusy) {
+      magnetBusy = false;
+      return;
+    }
+    if (Math.abs(gap) > range) {
+      magnetArmed = true;
+      return;
+    }
+    if (!magnetArmed || Math.abs(gap) < 2) {
+      magnetArmed = false;
+      return;
+    }
+    magnetArmed = false;
+    magnetBusy = true;
+    window.scrollBy({ top: gap, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  // Following an in-page link (nav, hash) lands exactly where asked: skip the pull for that scroll.
+  const disarm = () => {
+    magnetArmed = false;
+  };
+  window.addEventListener('hashchange', disarm);
+
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element | null)?.closest?.('a[href^="#"]')) disarm();
+  });
+
+  // Older Safari lacks scrollend: fall back to a short idle after the last scroll event.
+  const hasScrollEnd = 'onscrollend' in window;
+  if (hasScrollEnd) {
+    window.addEventListener('scrollend', onPageScrollEnd);
+  } else {
+    let idle = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(idle);
+        idle = window.setTimeout(onPageScrollEnd, 160);
+      },
+      { passive: true },
+    );
+  }
+
   /* ---------- requests to open a card (see project-links.ts) ---------- */
   const indexForHash = (hash: string) => slides.findIndex((slide) => `#${slide.id}` === hash);
 

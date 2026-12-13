@@ -325,6 +325,57 @@ const focusWords = [0, 1, 2, 3] as const;
     }
   }
 
+  /* Phones and tablets: no 3D stack, which costs too much there. The orbit becomes a square stage
+     with the terminal in the middle and the tags around it, and the endless loops and backdrop blur stop. */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .hero-visual {
+      place-items: center;
+      max-width: 30rem;
+      aspect-ratio: 1;
+    }
+
+    .stack-slot {
+      display: none;
+    }
+
+    .orbit {
+      inset: 4%;
+      width: auto;
+      translate: none;
+    }
+
+    .hero-terminal {
+      justify-self: center;
+      width: min(100%, 25rem);
+      margin-top: 0;
+      transform: none;
+    }
+
+    .tag--linux {
+      top: 7%;
+      left: 4%;
+    }
+    .tag--docker {
+      top: 15%;
+      right: 0;
+    }
+    .tag--ts {
+      top: auto;
+      bottom: 9%;
+      left: 0;
+    }
+
+    .orbit-ring,
+    .tag-link {
+      animation: none;
+    }
+
+    .tag-link,
+    .hero-terminal {
+      backdrop-filter: none;
+    }
+  }
+
   @keyframes orbit-spin {
     to {
       rotate: 360deg;

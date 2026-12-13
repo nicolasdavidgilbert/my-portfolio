@@ -4,7 +4,10 @@ const scene = document.querySelector<HTMLElement>('[data-infra]');
 const stack = scene?.querySelector<HTMLElement>('[data-infra-stack]');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (scene && stack) {
+// Phones and tablets do not show the 3D stack (see HeroVisual.astro), so its loop never starts there.
+const lite = window.matchMedia('(pointer: coarse), (max-width: 40rem)').matches;
+
+if (scene && stack && !lite) {
   const layers = [...stack.querySelectorAll<HTMLAnchorElement>('[data-layer]')];
   let active: HTMLAnchorElement | null = null;
 

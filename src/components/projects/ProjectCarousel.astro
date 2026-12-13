@@ -122,6 +122,13 @@ const firstAccentText = readableAccent(firstAccent);
     }
   }
 
+  /* Decorative loops stop on the cards that are not in front. */
+  .carousel :global(.slide:not(.is-active) *),
+  .carousel :global(.slide:not(.is-active) *::before),
+  .carousel :global(.slide:not(.is-active) *::after) {
+    animation-play-state: paused;
+  }
+
   /* The whole carousel (card + controls) has to fit in one screen below the sticky header,
      so the card height is derived from the viewport rather than from its content. */
   .carousel {

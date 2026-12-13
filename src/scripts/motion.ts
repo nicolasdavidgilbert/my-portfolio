@@ -121,7 +121,17 @@ function initActiveSection(): void {
   sections.forEach((section) => observer.observe(section));
 }
 
+/** Flags sections that are off screen so CSS can pause their endless loops (see global.css). */
+function initOffscreenPause(): void {
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting);
+  });
+  document.querySelectorAll('section').forEach((section) => observer.observe(section));
+}
+
 initReveal();
+initOffscreenPause();
 initTilt();
 initSpotlight();
 initScrollProgress();

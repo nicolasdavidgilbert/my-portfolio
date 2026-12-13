@@ -352,6 +352,14 @@
     }
   }
 
+  /* Endless loops pause while their section is off screen (motion.ts sets data-offscreen).
+     !important because components set their animations with the shorthand, which resets the play state. */
+  section[data-offscreen] *,
+  section[data-offscreen] *::before,
+  section[data-offscreen] *::after {
+    animation-play-state: paused !important;
+  }
+
   /* Phones and tablets: keep the page light. Endless decorative loops stop, reveals become a short
      fade (no 3D, zoom or blur) and the rotating border holds still. */
   @media (pointer: coarse), (max-width: 40rem) {

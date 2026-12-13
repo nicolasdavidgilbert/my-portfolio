@@ -189,6 +189,18 @@ const firstAccentText = readableAccent(firstAccent);
     min-width: 0;
   }
 
+  /* Short phones: the row of tabs would push the carousel past the screen; the arrows and counter remain. */
+  @media (max-width: 63.99rem) and (max-height: 44rem) {
+    .carousel {
+      --track-pad-top: 0.25rem;
+      --track-pad-bottom: 0.5rem;
+    }
+
+    .controls-tabs {
+      display: none;
+    }
+  }
+
   @media (min-width: 64rem) {
     .controls {
       grid-template-columns: auto minmax(0, 1fr) auto;
